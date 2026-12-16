@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garabato Traidor</title>
+<meta name="claude:search" content="Garabato Traidor es un juego de fiesta de dibujo y deducción social para 3 a 12 jugadores, en línea con código de sala o pasando un solo dispositivo. Todos dibujan la misma frase secreta con tinta limitada, menos el traidor, que solo ve las iniciales y tiene que fingir. Luego votan quién es el traidor. Estilo cómic con fondo amarillo, tarjetas de papel y un lápiz enmascarado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#15120c);--ink:light-dark(#141414,#fff4d6);--card:light-dark(#fffdf6,#231d13);--soft:light-dark(#f4c21c,#2c2418);--acc:#ff3c78;--blue:light-dark(#2a4bd7,#8aa4ff);--muted:light-dark(#4a4030,#c9bb9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+.btn{min-height:46px;padding:10px 20px;border:3px solid var(--ink);border-radius:14px;background:var(--card);font-weight:900;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}.btn.hot{background:var(--acc);color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);padding:22px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+input[type=text],select{min-height:46px;padding:8px 12px;font-size:16px;border:3px solid var(--ink);border-radius:12px;background:var(--card);width:100%}
+label{font-weight:900;display:block;margin:12px 0 4px}
+.muted{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--ink);color:var(--bg)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:58px;flex-wrap:wrap}
+.logo{font-family:Bungee,sans-serif;font-size:20px;letter-spacing:.5px;margin-right:auto}
+.top claude-share,.top claude-people{--claude-color:var(--bg)}
+#leave{background:transparent;color:var(--bg);border:2px solid var(--bg);border-radius:10px;min-height:40px;padding:4px 14px;font-weight:900;cursor:pointer}
+</style>
+<header class="top"><div class="wrap">
+  <span class="logo">Garabato Traidor</span>
+  <button id="leave" type="button" hidden>Salir</button>
+  <claude-people></claude-people><claude-share></claude-share>
+</div></header>
+
+<main>
+<!-- INICIO -->
+<section id="home">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:center;padding:34px 0 10px}
+.hero h1{font-size:clamp(40px,7vw,76px)}
+.hero p{font-size:19px;max-width:520px;margin:16px 0 0}
+.pat{font-family:Bungee,sans-serif;letter-spacing:3px;font-size:clamp(18px,3vw,26px);background:var(--ink);color:var(--bg);display:inline-block;padding:6px 14px;border-radius:10px;margin-top:14px;transform:rotate(-1.5deg)}
+.hero svg{width:100%;height:auto;max-height:440px}
+.modes{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;padding:18px 0 34px}
+.modes h2{font-size:26px;margin-bottom:6px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatches button{width:40px;height:40px;border-radius:50%;border:3px solid var(--ink);background:var(--c);cursor:pointer}
+.swatches button[aria-pressed=true]{box-shadow:0 0 0 4px var(--card),0 0 0 7px var(--ink)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.note{font-size:14px;margin:14px 0 0}
+#onMsg{font-weight:700;color:var(--acc);min-height:1em;margin:10px 0 0}
+@media(max-width:820px){.hero,.modes{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:320px}.row2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Todos dibujan lo mismo. Uno está mintiendo.</h1>
+      <p>Cada ronda reciben una frase secreta y la dibujan a la vez, con tinta limitada. El traidor solo ve las iniciales y tiene que fingir. Descúbranlo antes de que adivine la frase.</p>
+      <span class="pat">P____ t______ l_ b______</span>
+    </div>
+    <svg viewBox="0 0 520 430" role="img" aria-label="Un lápiz con antifaz de ladrón mira de reojo entre tarjetas con dibujos">
+      <g transform="translate(118 120) rotate(-9)"><rect x="-92" y="-66" width="184" height="132" rx="10" fill="#fffdf6" stroke="#141414" stroke-width="4"/>
+        <path d="M-50 6c20-34 60-34 82 0c-22 34-62 34-82 0zM32 6l26-20v40z" fill="none" stroke="#2a4bd7" stroke-width="6" stroke-linejoin="round"/><circle cx="-24" cy="0" r="5" fill="#2a4bd7"/></g>
+      <g transform="translate(110 318) rotate(7)"><rect x="-86" y="-62" width="172" height="124" rx="10" fill="#fffdf6" stroke="#141414" stroke-width="4"/>
+        <path d="M-40 30v-48l18 18h44l18-18v48c0 18-80 18-80 0z" fill="none" stroke="#ff3c78" stroke-width="6" stroke-linejoin="round"/><path d="M-14 10h2M14 10h2M-4 22q4 5 8 0" stroke="#ff3c78" stroke-width="6" stroke-linecap="round" fill="none"/></g>
+      <g transform="translate(446 330) rotate(-12)"><rect x="-62" y="-50" width="124" height="100" rx="10" fill="#fffdf6" stroke="#141414" stroke-width="4"/>
+        <path d="M-36 20c10-40 20 30 32-6s18 30 30-4" fill="none" stroke="#1fa35c" stroke-width="6" stroke-linecap="round"/><text x="0" y="-18" text-anchor="middle" font-family="Bungee" font-size="20" fill="#141414">???</text></g>
+      <g transform="translate(316 214) rotate(-14)">
+        <rect x="-50" y="-150" width="100" height="236" rx="8" fill="#ff8a00" stroke="#141414" stroke-width="5"/>
+        <rect x="-16" y="-147" width="32" height="230" fill="#ffa940"/>
+        <rect x="-50" y="-150" width="100" height="236" rx="8" fill="none" stroke="#141414" stroke-width="5"/>
+        <rect x="-50" y="-206" width="100" height="46" rx="14" fill="#ff3c78" stroke="#141414" stroke-width="5"/>
+        <rect x="-54" y="-170" width="108" height="26" rx="4" fill="#d5d7e0" stroke="#141414" stroke-width="5"/>
+        <path d="M-50 84L0 182L50 84Z" fill="#f6d7a7" stroke="#141414" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M-15 152L0 182L15 152Z" fill="#141414"/>
+        <path d="M-60 -108h120v40h-120z" fill="#141414"/>
+        <path d="M-60 -98q-36-12-56 8M-60 -86q-28 6-40 34" stroke="#141414" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <ellipse cx="-22" cy="-88" rx="15" ry="10" fill="#fff"/><ellipse cx="22" cy="-88" rx="15" ry="10" fill="#fff"/>
+        <circle cx="-13" cy="-87" r="6" fill="#141414"/><circle cx="31" cy="-87" r="6" fill="#141414"/>
+        <path d="M-26 -42q26 26 52 0" stroke="#141414" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M50 -10q46 6 58 40" stroke="#141414" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="110" cy="34" r="11" fill="#ff8a00" stroke="#141414" stroke-width="5"/>
+      </g>
+      <path d="M420 70l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2z" fill="#fffdf6" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M210 30c20-14 36 10 56-4M470 190c12 10 4 24 18 30" stroke="#141414" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <div class="modes">
+    <div class="card">
+      <h2>Jugar en línea</h2>
+      <p class="muted" style="margin:0">Cada quien en su teléfono o computadora, con el mismo código de sala.</p>
+      <div class="row2">
+        <div><label for="nm">Tu nombre</label><input id="nm" type="text" maxlength="14" autocomplete="nickname" placeholder="Ej. Vale"></div>
+        <div><label for="code">Código de sala</label><input id="code" type="text" maxlength="20" autocapitalize="none" spellcheck="false"></div>
+      </div>
+      <label>Tu color</label>
+      <div class="swatches" id="pcol"></div>
+      <div style="margin-top:18px"><button class="btn hot" id="goOn" type="button">Entrar a la sala</button></div>
+      <p id="onMsg" role="status"></p>
+      <p class="note muted">Tus amigos necesitan una cuenta de Claude y que les compartas este juego invitándolos (con el botón Compartir). Con un enlace público no pueden conectarse a la sala.</p>
+    </div>
+    <div class="card" style="background:var(--soft)">
+      <h2>Un solo dispositivo</h2>
+      <p style="margin:0">Para jugar juntos en persona: se pasan el teléfono, cada quien mira su secreto y dibuja en su turno. Luego discuten y votan en voz alta.</p>
+      <div style="margin-top:18px"><button class="btn" id="goLoc" type="button">Jugar pasando el teléfono</button></div>
+    </div>
+  </div>
+</div>
+
+<style>
+.how{background:var(--ink);color:var(--bg);padding:36px 0 44px}
+.how h2{font-size:clamp(26px,4vw,38px);margin-bottom:20px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0}
+.steps li{border:3px solid var(--bg);border-radius:18px;padding:16px}
+.steps b{font-family:Bungee,sans-serif;font-weight:400;font-size:19px;display:block;margin-bottom:6px;color:var(--bg)}
+.pts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.pts div{background:var(--bg);color:var(--ink);border-radius:16px;padding:14px 16px;font-weight:700}
+.pts strong{font-family:Bungee,sans-serif;font-weight:400;font-size:30px;display:block;color:var(--acc)}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.pts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="how"><div class="wrap">
+  <h2>Cómo se juega</h2>
+  <ol class="steps">
+    <li><b>Frase secreta</b>Todos ven la misma frase, como «Pulpo tocando la batería». El traidor solo ve «P____ t______ l_ b______».</li>
+    <li><b>Dibujen a la vez</b>Todos ven todos los dibujos en vivo. Muy claro y el traidor te copia; muy vago y pareces tú el traidor.</li>
+    <li><b>Tinta limitada</b>Cada dibujo tiene una barra de tinta. Gasta los trazos con cabeza.</li>
+    <li><b>Voten</b>Elijan al sospechoso. Si lo atrapan, tiene una última oportunidad: escribir la frase.</li>
+  </ol>
+  <div class="pts">
+    <div><strong>+3</strong>para el traidor si nadie lo atrapa</div>
+    <div><strong>+2</strong>para el traidor si lo atrapan pero adivina la frase</div>
+    <div><strong>+2</strong>para cada artista si lo atrapan y falla</div>
+  </div>
+  <p class="note">En línea, los jugadores también pueden escribir sus propias frases en la sala; si no, se usa el banco de frases del juego.</p>
+</div></div>
+</section>
+
+<!-- SALA EN LÍNEA -->
+<section id="lobby" hidden>
+<style>
+.pagehead{padding:28px 0 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.pagehead h2{font-size:clamp(28px,5vw,44px)}
+.codebig{font-family:Bungee,sans-serif;font-size:clamp(26px,5vw,40px);background:var(--ink);color:var(--bg);padding:4px 16px;border-radius:12px}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;padding-bottom:40px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:10px 0 0}
+.chips li{display:flex;align-items:center;gap:8px;border:3px solid var(--ink);border-radius:999px;padding:6px 14px 6px 8px;font-weight:900;background:var(--card)}
+.chips i{width:22px;height:22px;border-radius:50%;background:var(--pc);border:2px solid var(--ink);flex:none}
+.chips small{font-weight:700;color:var(--muted)}
+.chips button{border:0;background:none;font-weight:900;cursor:pointer;min-width:28px;min-height:28px}
+#lbWait{font-weight:900;font-size:19px;margin:16px 0 0}
+@media(max-width:820px){.lgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+  <div class="pagehead"><h2>Sala de espera</h2><div>Código: <span class="codebig" id="lbCode"></span></div></div>
+  <div class="lgrid">
+    <div class="card">
+      <h3 style="font-size:22px">Jugadores <span id="lbCount" class="muted"></span></h3>
+      <ul class="chips" id="lbPlayers"></ul>
+      <p id="lbWait"></p>
+      <div id="lbHost" hidden>
+        <div class="row2">
+          <div><label for="lbR">Rondas</label><select id="lbR"><option value="3">3 rondas</option><option value="5">5 rondas</option><option value="8">8 rondas</option></select></div>
+          <div><label for="lbT">Tiempo para dibujar</label><select id="lbT"><option value="60">60 segundos</option><option value="80">80 segundos</option><option value="120">120 segundos</option></select></div>
+        </div>
+        <div style="margin-top:18px"><button class="btn hot" id="lbStart" type="button">Empezar partida</button></div>
+      </div>
+    </div>
+    <div class="card" style="background:var(--soft)">
+      <h3 style="font-size:22px">Tu frase para el grupo</h3>
+      <p style="margin:6px 0 0">Opcional. Escribe algo divertido de dibujar. Si sale tu frase, tú no serás el traidor esa ronda.</p>
+      <label for="lbPh">Frase secreta</label>
+      <input id="lbPh" type="text" maxlength="60" placeholder="Ej. Gallina manejando un camión">
+      <p class="note muted">Nadie ve tu frase hasta que salga en una ronda.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- JUEGO: DIBUJAR -->
+<section id="game" hidden>
+<style>
+.ghead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:20px 0 14px}
+.ghead h2{font-size:24px}
+.timer{font-family:Bungee,sans-serif;font-size:34px;background:var(--ink);color:var(--bg);border-radius:14px;padding:2px 16px;min-width:88px;text-align:center}
+.timer.low{background:var(--acc);color:#fff}
+.gwrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;padding-bottom:40px;align-items:start}
+.secret{border:3px solid var(--ink);border-radius:18px;padding:14px 18px;margin-bottom:14px;background:var(--card);box-shadow:5px 5px 0 var(--ink)}
+.secret.imp{background:#141414;color:#ffd23f;border-color:#141414}
+.secret small{font-weight:900;text-transform:none;display:block;font-size:14px;opacity:.85}
+.secret .sx{font-family:Bungee,sans-serif;font-size:clamp(20px,3.4vw,30px);line-height:1.15;display:block;margin:4px 0;overflow-wrap:anywhere}
+.secret.imp .sx{letter-spacing:3px}
+.secret p{margin:0;font-size:15px}
+.padbox{background:#fffdf6;border:4px solid #141414;border-radius:16px;overflow:hidden;box-shadow:6px 6px 0 var(--ink)}
+#pad{display:block;width:100%;aspect-ratio:4/3;touch-action:none;cursor:crosshair}
+#pad.off{cursor:not-allowed}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.tools .swatches button{width:38px;height:38px}
+.tool{min-height:44px;padding:6px 14px;border:3px solid var(--ink);border-radius:12px;background:var(--card);font-weight:900;cursor:pointer}
+.tool[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ink{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:900}
+.ink div{flex:1;height:18px;border:3px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--card)}
+.ink span{display:block;height:100%;background:var(--blue);transition:width .15s}
+.ink span.low{background:var(--acc)}
+.side h3{font-size:19px;margin-bottom:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{display:block;text-align:left;width:100%;background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:7px;font:inherit;color:inherit}
+button.tile{cursor:pointer}button.tile:disabled{cursor:default}
+.tile canvas{display:block;width:100%;aspect-ratio:4/3;border-radius:8px;background:#fffdf6;border:2px solid #141414}
+.tile .nm{display:flex;align-items:center;gap:6px;font-weight:900;margin-top:6px;overflow-wrap:anywhere}
+.tile .nm::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--pc);border:2px solid var(--ink);flex:none}
+.tile .bd{font-size:13px;font-weight:700;color:var(--muted)}
+.tile.sel{outline:5px solid var(--acc);outline-offset:2px}
+.tile.hot{background:var(--acc);color:#fff}.tile.hot .bd{color:#fff}
+@media(max-width:820px){.gwrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+  <div class="ghead"><h2 id="rnd">Ronda 1</h2><div class="timer" id="timer" aria-live="off">60</div></div>
+  <div class="gwrap">
+    <div>
+      <div class="secret" id="secret"><small id="sLbl">Dibuja esto</small><span class="sx" id="sTxt"></span><p id="sTip"></p></div>
+      <div class="padbox"><canvas id="pad" aria-label="Tu hoja de dibujo"></canvas></div>
+      <div class="tools">
+        <div class="swatches" id="inkCol" aria-label="Colores"></div>
+        <button class="tool" id="szF" type="button" aria-pressed="true">Fino</button>
+        <button class="tool" id="szG" type="button" aria-pressed="false">Grueso</button>
+        <button class="tool" id="undo" type="button">Deshacer</button>
+        <button class="tool" id="clr" type="button">Borrar</button>
+      </div>
+      <div class="ink">Tinta <div><span id="inkBar" style="width:100%"></span></div></div>
+      <p class="note muted" style="margin:8px 0 0">Con lápiz o tableta gráfica, la línea se hace más gruesa cuanto más presionas.</p>
+      <div style="margin-top:18px"><button class="btn hot" id="done" type="button">¡Terminé!</button></div>
+    </div>
+    <div class="side">
+      <h3 id="othH">Los demás, en vivo</h3>
+      <div class="tiles" id="others"></div>
+      <p id="othEmpty" class="muted" hidden>Eres el primero en dibujar.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- VOTACIÓN -->
+<section id="vote" hidden>
+<style>
+.vgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+#vNote{font-weight:900;font-size:18px;margin:0 0 16px}
+</style>
+<div class="wrap">
+  <div class="ghead"><h2 id="vTitle" style="font-size:clamp(24px,4vw,36px)">¿Quién es el traidor?</h2><div class="timer" id="vTimer">40</div></div>
+  <p id="vNote"></p>
+  <div class="tiles vgrid" id="vgrid"></div>
+  <div style="margin:22px 0 40px"><button class="btn hot" id="lOut" type="button" hidden>Expulsar</button></div>
+</div>
+</section>
+
+<!-- ÚLTIMA OPORTUNIDAD -->
+<section id="guess" hidden>
+<div class="wrap" style="padding:40px 18px 60px;max-width:760px">
+  <div class="card">
+    <div class="ghead" style="padding-top:0"><h2 style="font-size:clamp(24px,4vw,34px)">Última oportunidad</h2><div class="timer" id="gTimer">35</div></div>
+    <p id="gMsg" style="font-size:19px;font-weight:700;margin:0"></p>
+    <div id="gForm">
+      <div class="pat" id="gPat" style="margin-bottom:6px"></div>
+      <label for="gIn">¿Cuál era la frase?</label>
+      <input id="gIn" type="text" maxlength="80" autocomplete="off">
+      <div style="margin-top:16px"><button class="btn hot" id="gGo" type="button">Enviar mi respuesta</button></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- RESULTADO -->
+<section id="show" hidden>
+<style>
+.reveal{background:var(--ink);color:var(--bg);padding:34px 0}
+.reveal small{font-weight:900;font-size:15px;display:block}
+.reveal h2{font-size:clamp(30px,6vw,58px);margin:6px 0 12px;overflow-wrap:anywhere}
+.reveal p{font-size:19px;margin:4px 0;font-weight:700}
+#shVerdict{color:var(--acc);font-size:21px}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:22px;padding:26px 0 40px}
+.sgrid h3{font-size:20px;margin-bottom:10px}
+.votes{list-style:none;padding:0;margin:0 0 20px}.votes li{padding:6px 0;border-bottom:2px dashed var(--ink)}
+.board{display:grid;gap:8px}
+.board div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-weight:900}
+.board span{overflow-wrap:anywhere}
+.board i{display:block;height:22px;border:3px solid var(--ink);border-radius:8px;background:var(--blue);min-width:6px}
+.board div:first-child i{background:var(--acc)}
+@media(max-width:820px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="reveal"><div class="wrap">
+  <small>La frase era</small>
+  <h2 id="shPhrase"></h2>
+  <p id="shVerdict"></p>
+  <p id="shGuess"></p>
+  <p id="shBy" class="note"></p>
+</div></div>
+<div class="wrap">
+  <div class="sgrid">
+    <div>
+      <h3>Votos</h3><ul class="votes" id="shVotes"></ul>
+      <h3>Puntos</h3><div class="board" id="shBoard"></div>
+      <div style="margin-top:22px;display:flex;flex-wrap:wrap;gap:12px">
+        <button class="btn hot" id="shNext" type="button">Siguiente ronda</button>
+        <button class="btn" id="shEnd" type="button" hidden>Terminar partida</button>
+      </div>
+      <p id="shWait" class="muted" style="font-weight:700"></p>
+    </div>
+    <div><h3>Los dibujos</h3><div class="tiles" id="shGrid"></div></div>
+  </div>
+</div>
+</section>
+
+<!-- FINAL -->
+<section id="final" hidden>
+<div class="wrap" style="padding:40px 18px 60px;max-width:820px">
+  <div class="card">
+    <h2 style="font-size:clamp(28px,5vw,46px)">Fin de la partida</h2>
+    <p id="fnWin" style="font-size:22px;font-weight:900;margin:10px 0 20px"></p>
+    <div class="board" id="fnBoard"></div>
+    <div style="margin-top:24px"><button class="btn hot" id="fnAgain" type="button">Jugar otra vez</button></div>
+    <p id="fnWait" class="muted" style="font-weight:700"></p>
+  </div>
+</div>
+</section>
+
+<!-- UN DISPOSITIVO: PREPARAR -->
+<section id="lsetup" hidden>
+<div class="wrap" style="padding:36px 18px 60px;max-width:820px">
+  <div class="card">
+    <h2 style="font-size:clamp(26px,5vw,40px)">¿Quiénes juegan?</h2>
+    <p style="margin:8px 0 0">Agrega de 3 a 12 nombres. El orden de dibujo se sortea cada ronda.</p>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <input id="lname" type="text" maxlength="14" placeholder="Nombre" aria-label="Nombre del jugador">
+      <button class="btn" id="ladd" type="button">Agregar</button>
+    </div>
+    <ul class="chips" id="llist"></ul>
+    <div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn hot" id="lgo" type="button">Empezar ronda</button>
+      <button class="btn" id="lback" type="button">Volver</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- UN DISPOSITIVO: PASAR -->
+<section id="lpass" hidden>
+<div class="wrap" style="padding:40px 18px 60px;max-width:760px">
+  <div class="card" style="text-align:center">
+    <p style="font-weight:900;margin:0">Pasa el dispositivo a</p>
+    <h2 id="lpN" style="font-size:clamp(34px,7vw,60px);margin:8px 0 20px"></h2>
+    <button class="btn hot" id="lpShow" type="button">Soy yo: ver mi secreto</button>
+    <div id="lpSecret" hidden>
+      <div class="secret" id="lpCard" style="text-align:left"><small id="lpLbl"></small><span class="sx" id="lpTxt"></span><p id="lpTip"></p></div>
+      <button class="btn hot" id="lpGo" type="button">A dibujar</button>
+    </div>
+  </div>
+</div>
+</section>
+</main>
+
+<style>
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-weight:900;max-width:calc(100% - 32px);z-index:9}
+</style>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const clip=(s,n)=>String(s??'').replace(/\s+/g,' ').trim().slice(0,n);
+const clean=s=>clip(String(s??'').replace(/[^\p{L}\p{N} ]/gu,' '),60);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const hash=s=>{let h=5381;for(const ch of s.toLowerCase())h=(h*33^ch.charCodeAt(0))>>>0;return h.toString(36)};
+const obf=s=>btoa(unescape(encodeURIComponent(s))).split('').reverse().join('');
+const dec=s=>{try{return decodeURIComponent(escape(atob(String(s).split('').reverse().join(''))))}catch(e){return ''}};
+const pattern=s=>s.split(' ').filter(Boolean).map(w=>w[0].toUpperCase()+'_'.repeat(w.length-1)).join(' ');
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)};
+
+const COLORS=['#141414','#ff3c78','#2a4bd7','#1fa35c','#ff8a00','#8a4bff'];
+const PCOL=['#ff3c78','#2a4bd7','#1fa35c','#ff8a00','#8a4bff','#00a3b4','#e0b300','#d9480f','#5c7cfa','#c2255c','#2b8a3e','#868e96'];
+const W=512,H=384,INK=450;
+const BANK=["Pulpo tocando la batería","Abuela haciendo surf","Gato con corbata en una reunión","Dinosaurio comiendo helado","Robot regando las plantas","Tiburón en bicicleta","Vaca saltando la cuerda","Fantasma lavando los platos","Pingüino vendiendo paletas","Caracol ganando una carrera","Perro cantando en la ducha","Astronauta pescando en la luna","Pirata con miedo al agua","Jirafa en un ascensor","Elefante escondido detrás de un árbol","Mago sacando un pollo del sombrero","Oso durmiendo en una hamaca","Volcán estornudando","Plátano con gafas de sol","Llama tomando una selfie","Rana dando un concierto","Bebé manejando un tractor","Sandía con zapatos","Payaso atrapado en una caja","Ratón levantando pesas","Sirena perdida en el desierto","Caballo jugando ajedrez","Nube lloviendo pizza","Abeja con casco de obrero","Hamburguesa enamorada","Vampiro en la playa","Pollo haciendo karate","Árbol leyendo un libro","Taco volando con alas","Cocodrilo cepillándose los dientes","Rey comiendo palomitas","Zombi en clase de baile","Tortuga con mochila cohete","Sol con bufanda","Mono atendiendo un restaurante","Ballena en una bañera","Unicornio arreglando un auto","Huevo frito en un trampolín","Gallina leyendo el periódico","Lápiz dibujando a otro lápiz","Cactus abrazando un globo","Conejo saliendo de una tostadora","Alien paseando a su perro","Esqueleto tocando el xilófono","Montaña con dolor de cabeza","Búho haciendo los deberes","Patineta con cohetes","Bombero apagando una vela","Abuelo en una montaña rusa","Calcetín perdido en la lavadora","Chef persiguiendo un pollo","Pez dorado en un avión","Cangrejo bailando salsa","Pato con paraguas","Iglú en la playa"];
+
+/* ---------- trazos ---------- */
+const B='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const encP=(x,y)=>{const v=(x<<9)|y;return B[v>>12&63]+B[v>>6&63]+B[v&63]};
+const encS=s=>B[s.c*2+s.w+(s.pr?12:0)]+s.p.map(p=>encP(p[0],p[1])+(s.pr?B[Math.max(0,Math.min(63,Math.round((p[2]??.5)*63)))]:'')).join('');
+const decS=str=>{if(typeof str!=='string'||str.length<4)return null;let st=Math.max(0,B.indexOf(str[0]));const pr=st>=12;if(pr)st-=12;const n=pr?4:3,p=[];
+  for(let i=1;i+n-1<str.length&&p.length<400;i+=n){const v=(B.indexOf(str[i])<<12)|(B.indexOf(str[i+1])<<6)|B.indexOf(str[i+2]);if(v<0)continue;const q=[v>>9&511,v&511];if(pr)q.push(Math.max(0,B.indexOf(str[i+3]))/63);p.push(q)}
+  return{c:(st>>1)%COLORS.length,w:st&1,pr,p}};
+function paint(cv,strokes){
+  const r=cv.getBoundingClientRect();if(!r.width)return;
+  const d=window.devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(w*H/W);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#fffdf6';x.fillRect(0,0,w,h);
+  x.setTransform(w/W,0,0,w/W,0,0);x.lineCap='round';x.lineJoin='round';
+  for(const s of strokes){if(!s||!s.p.length)continue;
+    if(s.pr){x.strokeStyle=COLORS[s.c];const b=s.w?12:4;for(let i=0;i<s.p.length;i++){const a=s.p[Math.max(0,i-1)],q=s.p[i];x.lineWidth=Math.max(1,b*(.25+1.5*((a[2]+q[2])/2)));x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(q[0]+(i?0:.1),q[1]);x.stroke()}continue}
+    x.strokeStyle=COLORS[s.c];x.lineWidth=s.w?12:4;x.beginPath();x.moveTo(s.p[0][0],s.p[0][1]);x.lineTo(s.p[0][0]+.1,s.p[0][1]);for(const q of s.p)x.lineTo(q[0],q[1]);x.stroke()}
+}
+function tiles(box,list,click){
+  const m=box._m||(box._m=new Map()),seen=new Set();box._click=click;
+  list.forEach((it,i)=>{
+    let t=m.get(it.id);
+    if(!t){const el=document.createElement(click?'button':'div');el.className='tile';el.innerHTML='<canvas></canvas><span class="nm"></span><span class="bd"></span>';
+      if(click){el.type='button';el.addEventListener('click',()=>box._click&&box._click(el._id))}
+      t={el,cv:el.querySelector('canvas'),k:undefined,st:[]};m.set(it.id,t)}
+    t.el._id=it.id;seen.add(it.id);
+    if(box.children[i]!==t.el)box.insertBefore(t.el,box.children[i]||null);
+    t.el.querySelector('.nm').textContent=it.name;t.el.style.setProperty('--pc',PCOL[(it.c|0)%PCOL.length]);
+    t.el.querySelector('.bd').textContent=it.badge||'';t.el.classList.toggle('sel',!!it.sel);t.el.classList.toggle('hot',!!it.hot);
+    if(click)t.el.disabled=!!it.off;
+    if(it.k!==t.k){t.k=it.k;t.st=(Array.isArray(it.k)?it.k.slice(0,500):[]).map(decS).filter(Boolean);paint(t.cv,t.st)}
+  });
+  for(const[id,t]of m)if(!seen.has(id)){t.el.remove();m.delete(id)}
+  if(!box._ro){box._ro=new ResizeObserver(()=>{for(const t of box._m.values())paint(t.cv,t.st)});box._ro.observe(box)}
+}
+
+/* ---------- hoja propia ---------- */
+const cv=$('#pad');
+const pad={strokes:[],c:0,w:0,on:false,cur:null};
+const used=()=>pad.strokes.reduce((a,s)=>a+s.p.length*(s.pr?4/3:1)+1,0);
+function redraw(){paint(cv,pad.strokes);const left=Math.max(0,1-used()/INK),b=$('#inkBar');b.style.width=(left*100)+'%';b.classList.toggle('low',left<.2);cv.classList.toggle('off',!pad.on)}
+const padRO=new ResizeObserver(redraw);padRO.observe(cv);
+function pt(e){const r=cv.getBoundingClientRect();return[Math.min(511,Math.max(0,Math.round((e.clientX-r.left)/r.width*W))),Math.min(383,Math.max(0,Math.round((e.clientY-r.top)/r.height*H))),e.pressure>0?Math.min(1,e.pressure):.5]}
+cv.addEventListener('pointerdown',e=>{if(!pad.on)return;if(used()>=INK){toast('Se acabó tu tinta');return}try{cv.setPointerCapture(e.pointerId)}catch(_){}pad.cur={c:pad.c,w:pad.w,pr:e.pointerType==='pen',p:[pt(e)]};pad.strokes.push(pad.cur);redraw();changed()});
+cv.addEventListener('pointermove',e=>{
+  if(!pad.cur||!pad.on)return;
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  for(const ev of(evs.length?evs:[e])){const p=pt(ev),l=pad.cur.p[pad.cur.p.length-1];
+    if(Math.hypot(p[0]-l[0],p[1]-l[1])<4)continue;
+    if(used()>=INK){pad.cur=null;toast('Se acabó tu tinta');break}
+    if(pad.cur.p.length>=(pad.cur.pr?220:280)){pad.cur={c:pad.cur.c,w:pad.cur.w,pr:pad.cur.pr,p:[l]};pad.strokes.push(pad.cur)}
+    pad.cur.p.push(p)}
+  redraw();changed()});
+const endStroke=()=>{pad.cur=null};
+cv.addEventListener('pointerup',endStroke);cv.addEventListener('pointercancel',endStroke);
+$('#inkCol').innerHTML=COLORS.map((c,i)=>`<button type="button" style="--c:${c}" data-i="${i}" aria-label="Color ${i+1}" aria-pressed="${i===0}"></button>`).join('');
+$('#inkCol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pad.c=+b.dataset.i;for(const x of $('#inkCol').children)x.setAttribute('aria-pressed',x===b)});
+$('#szF').onclick=()=>{pad.w=0;$('#szF').setAttribute('aria-pressed','true');$('#szG').setAttribute('aria-pressed','false')};
+$('#szG').onclick=()=>{pad.w=1;$('#szG').setAttribute('aria-pressed','true');$('#szF').setAttribute('aria-pressed','false')};
+$('#undo').onclick=()=>{if(!pad.on)return;pad.strokes.pop();pad.cur=null;redraw();changed()};
+$('#clr').onclick=()=>{if(!pad.on)return;pad.strokes=[];pad.cur=null;redraw();changed()};
+function resetPad(){pad.strokes=[];pad.cur=null;redraw()}
+let sendT=0,sendTO=null;
+function changed(){if(mode!=='online'||!on.r)return;const go=()=>{sendT=Date.now();sendTO=null;on.r.presence({k:pad.strokes.map(encS)}).catch(()=>toast('Tu dibujo no se pudo enviar'))};
+  if(Date.now()-sendT>200)go();else if(!sendTO)sendTO=setTimeout(go,200)}
+
+function setSecret(lbl,txt,tip,imp,el='#secret'){const c=$(el);c.classList.toggle('imp',!!imp);c.querySelector('small').textContent=lbl;c.querySelector('.sx').textContent=txt;c.querySelector('p').textContent=tip}
+const ARTIST_TIP='Ni muy claro (el traidor te copia) ni muy vago (pareces tú el traidor).';
+const IMP_TIP='Mira los dibujos de los demás, adivina qué es y finge. Que no te descubran.';
+
+function view(id){let ch=false;for(const s of document.querySelectorAll('main>section')){const h=s.id!==id;if(s.hidden!==h){s.hidden=h;if(!h)ch=true}}if(ch)scrollTo(0,0);$('#leave').hidden=id==='home'}
+
+function board(el,sc){const e=Object.entries(sc||{}).filter(x=>typeof x[1]==='number').sort((a,b)=>b[1]-a[1]);const max=Math.max(1,...e.map(x=>x[1]));
+  el.innerHTML=e.map(([n,v])=>`<div><span>${esc(n)}</span><i style="width:${Math.max(4,v/max*100)}%"></i><b>${v}</b></div>`).join('')||'<p class="muted">Aún no hay puntos.</p>'}
+
+const STOP=new Set('el la los las un una unos unas de del en con y a al por su sus que se lo le para sin mi tu'.split(' '));
+const words=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ñ ]/g,' ').split(' ').filter(w=>w&&!STOP.has(w));
+function guessOk(g,s){const t=words(s),q=words(g);if(!t.length||!q.length)return false;const k=w=>w.slice(0,4);
+  const hit=t.filter(w=>q.some(x=>k(x)===k(w)&&x.length>=Math.min(3,w.length))).length;return hit>=Math.max(1,Math.ceil(t.length*.6))}
+
+let mode='none';
+
+/* ---------- inicio ---------- */
+let myC=rnd(PCOL.length);
+$('#pcol').innerHTML=PCOL.map((c,i)=>`<button type="button" style="--c:${c}" data-i="${i}" aria-label="Color ${i+1}" aria-pressed="${i===myC}"></button>`).join('');
+$('#pcol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;myC=+b.dataset.i;for(const x of $('#pcol').children)x.setAttribute('aria-pressed',x===b)});
+const W4=['gato','mango','pulpo','tacos','luna','cohete','pato','llama'];
+try{$('#nm').value=localStorage.getItem('gt-nm')||''}catch(e){}
+$('#code').value=W4[rnd(W4.length)]+(10+rnd(90));
+
+/* ---------- en línea ---------- */
+/* Fuera de Claude: sala propia con PeerJS (conexión directa entre navegadores).
+   El primero que entra con un código hace de "central" y reenvía lo que mandan los demás. */
+const loadJS=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function peerJoin(name){
+  if(!window.Peer)await loadJS('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');
+  const HID='garabato-traidor-v1-'+name.replace(/[^a-z0-9-]/g,'-');
+  const me='p'+Math.random().toString(36).slice(2,10);
+  const map=new Map([[me,{}]]),conns=new Map(),cbs=new Set();
+  let peer=null,hconn=null,isHost=false,dead=false,pend=false,snap=[],losing=false;
+  const build=()=>{snap=[...map].map(([id,pr])=>({peer:id,isMe:id===me,sameTab:id===me,kind:'viewer',guest:false,by:null,presence:pr})).sort((a,b)=>a.peer<b.peer?-1:1)};
+  const changedP=()=>{if(pend)return;pend=true;setTimeout(()=>{pend=false;build();for(const f of cbs)try{f({peers:snap,joined:[],left:[],updated:[]})}catch(e){console.error(e)}},16)};
+  const apply=(id,patch)=>{if(!patch||typeof patch!=='object')return;const o={...(map.get(id)||{})};for(const k in patch){if(patch[k]===null)delete o[k];else o[k]=patch[k]}map.set(id,o);changedP()};
+  const bcast=(msg,except)=>{for(const c of conns.keys())if(c!==except&&c.open)try{c.send(msg)}catch(e){}};
+  const drop=c=>{const id=conns.get(c);conns.delete(c);if(id){map.delete(id);bcast({t:'del',id});changedP()}};
+  const seen=new Map();
+  setInterval(()=>{if(dead||losing)return;const now=Date.now();
+    if(isHost){bcast({t:'hb',id:me});for(const c of[...conns.keys()])if(now-(seen.get(c)||now)>9000){try{c.close()}catch(e){}drop(c)}}
+    else if(hconn){try{hconn.send({t:'hb',id:me})}catch(e){}if(now-(seen.get(hconn)||now)>9000)lost()}},2500);
+  function onMsg(c,d){
+    seen.set(c,Date.now());
+    if(!d||typeof d!=='object'||typeof d.id!=='string'||d.t==='hb')return;
+    if(isHost){if(d.t!=='pa')return;const known=conns.get(c);if(!known)conns.set(c,d.id);else if(known!==d.id)return;apply(d.id,d.patch);bcast({t:'pa',id:d.id,patch:d.patch},c);return}
+    if(d.t==='all'&&d.m&&typeof d.m==='object'){const mine=map.get(me);map.clear();for(const id in d.m)if(id!==me)map.set(id,d.m[id]);map.set(me,mine);changedP()}
+    else if(d.t==='pa'&&d.id!==me)apply(d.id,d.patch);
+    else if(d.t==='del'&&d.id!==me){map.delete(d.id);changedP()}
+  }
+  const asHost=()=>new Promise(res=>{
+    const p=new Peer(HID,{debug:0});let done=false;
+    p.on('open',()=>{done=true;peer=p;isHost=true;
+      p.on('connection',c=>{c.on('open',()=>{conns.set(c,null);seen.set(c,Date.now());try{c.send({t:'all',id:me,m:Object.fromEntries(map)})}catch(e){}});c.on('data',d=>onMsg(c,d));c.on('close',()=>drop(c));c.on('error',()=>drop(c))});
+      p.on('disconnected',()=>{if(!dead)try{p.reconnect()}catch(e){}});res('host')});
+    p.on('error',e=>{if(done)return;done=true;p.destroy();res(e&&e.type==='unavailable-id'?'taken':'fail')});
+  });
+  const asClient=()=>new Promise(res=>{
+    const p=new Peer({debug:0});let done=false;const fin=v=>{if(done)return;done=true;clearTimeout(to);if(!v)p.destroy();res(v)};
+    const to=setTimeout(()=>fin(false),15000);
+    p.on('open',()=>{const c=p.connect(HID,{reliable:true,serialization:'json'});
+      c.on('open',()=>{peer=p;isHost=false;hconn=c;seen.set(c,Date.now());try{c.send({t:'pa',id:me,patch:map.get(me)})}catch(e){}fin(true)});
+      c.on('data',d=>onMsg(c,d));c.on('close',lost);c.on('error',lost)});
+    p.on('error',()=>fin(false));
+  });
+  async function connect(){for(let i=0;i<12&&!dead;i++){const h=await asHost();if(h==='host')return true;if(h==='taken'&&await asClient())return true;await sleep(700+Math.random()*900)}return false}
+  async function lost(){
+    if(dead||losing)return;losing=true;hconn=null;try{peer&&peer.destroy()}catch(e){}
+    for(const id of[...map.keys()])if(id!==me)map.delete(id);changedP();
+    await sleep(300+Math.random()*1500);const ok=await connect();losing=false;
+    if(!ok&&!dead)toast('Se perdió la conexión con la sala');
+  }
+  if(!await connect())throw new Error('no-connect');
+  return{
+    presence(patch){apply(me,patch);const msg={t:'pa',id:me,patch};if(isHost)bcast(msg);else if(hconn&&hconn.open)try{hconn.send(msg)}catch(e){}return Promise.resolve()},
+    peers:()=>snap,
+    onPeers(fn){cbs.add(fn);changedP();return()=>cbs.delete(fn)},
+    leave(){dead=true;try{peer&&peer.destroy()}catch(e){}return Promise.resolve()}
+  };
+}
+const inClaude=()=>!!(window.claude&&typeof window.claude.use==='function');
+const roomP=new Promise(res=>{const t=()=>{if(inClaude()){window.claude.use('room').then(res,()=>res(null));return true}return false};
+  if(!t())addEventListener('load',()=>{if(!t()){res({join:n=>peerJoin(n)});const nt=document.querySelector('#home .modes .note');if(nt)nt.textContent='Pásales el link de esta página a tus amigos. Todos escriben el mismo código de sala y listo.'}})});
+const on={r:null,peers:[],g:null,lastG:null,hg:null,host:false,joinT:0,deadline:0,myR:null,code:'',iv:null};
+const myPeer=()=>(on.peers.find(p=>p.sameTab)||{}).peer;
+function pres(){const m={};for(const p of on.peers)if(p.kind==='viewer')m[p.peer]=p.presence||{};return m}
+const named=()=>on.peers.filter(p=>p.kind==='viewer'&&p.presence&&typeof p.presence.n==='string'&&p.presence.n.trim());
+
+$('#goOn').onclick=async()=>{
+  const n=clip($('#nm').value,14);if(!n){toast('Escribe tu nombre');$('#nm').focus();return}
+  const code=String($('#code').value).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9-]/g,'').slice(0,20);
+  if(!code){toast('Escribe un código de sala');return}
+  try{localStorage.setItem('gt-nm',n)}catch(e){}
+  $('#onMsg').textContent='Conectando…';$('#goOn').disabled=true;
+  const room=await roomP;
+  if(!room){$('#onMsg').textContent='El modo en línea no está disponible aquí. Ábrelo desde una invitación con tu cuenta iniciada, o juega pasando el teléfono.';$('#goOn').disabled=false;return}
+  try{on.r=await room.join('gt-'+code)}catch(e){$('#onMsg').textContent='No se pudo entrar a la sala. Intenta de nuevo en un momento.';$('#goOn').disabled=false;return}
+  $('#goOn').disabled=false;$('#onMsg').textContent='';
+  mode='online';on.code=code;on.joinT=Date.now();on.g=on.lastG=on.hg=null;on.myR=null;
+  on.r.presence({n,c:myC,ph:clean($('#lbPh').value),r:0,k:[],rd:false,v:null,gs:null}).catch(()=>{});
+  on.r.onPeers(ch=>{on.peers=ch.peers;tick()},()=>toast('Se perdió la conexión con la sala'));
+  clearInterval(on.iv);on.iv=setInterval(()=>{hostTick();tick()},500);
+  $('#lbCode').textContent=code;view('lobby');tick();
+};
+$('#leave').onclick=async()=>{clearInterval(on.iv);clearInterval(L.tm);if(on.r){try{await on.r.leave()}catch(e){}}on.r=null;on.peers=[];mode='none';pad.on=false;view('home')};
+
+function auth(){let best=null;for(const p of on.peers){const g=p.presence&&p.presence.g;if(!g||typeof g!=='object'||!Array.isArray(g.pl))continue;const ep=+g.ep||0;
+  if(!best||ep>best.ep||(ep===best.ep&&p.peer<best.p.peer))best={p,g,ep}}return best}
+const newLobby=()=>({ep:0,ph:'lobby',r:0,n:0,R:3,dt:80,pl:[],sc:{},u:[],uc:[],t:0});
+function put(patch){on.hg={...on.hg,...patch};on.r.presence({g:on.hg}).catch(()=>toast('No se pudo actualizar la partida'))}
+
+function tick(){
+  if(mode!=='online'||!on.r)return;
+  const a=auth(),me=myPeer();
+  if(a&&!a.p.sameTab&&on.hg){on.hg=null;on.r.presence({g:null}).catch(()=>{})}
+  on.host=!!(a&&a.p.sameTab);
+  if(on.host&&!on.hg)on.hg=JSON.parse(JSON.stringify(a.g));
+  if(!a&&me&&Date.now()-on.joinT>2500){
+    const nm=named().sort((x,y)=>x.peer<y.peer?-1:1);
+    if(nm[0]&&nm[0].sameTab){const ng=on.lastG?{...on.lastG,ep:(+on.lastG.ep||0)+1}:newLobby();on.hg=ng;on.deadline=Date.now()+(+ng.t||0)*1000;on.r.presence({g:ng}).catch(()=>{});return}
+  }
+  on.g=a?a.g:null;if(on.g)on.lastG=on.g;
+  try{rOn()}catch(e){console.error(e)}
+}
+
+function hostTick(){
+  if(mode!=='online'||!on.host||!on.hg)return;
+  const g=on.hg,P=pres();
+  if(!['draw','vote','guess'].includes(g.ph))return;
+  const t=Math.max(0,Math.ceil((on.deadline-Date.now())/1000));
+  const act=g.pl.filter(x=>P[x[0]]);
+  if(g.ph==='draw'){const done=act.length&&act.every(x=>P[x[0]].r===g.r&&P[x[0]].rd);if(t<=0||done){on.deadline=Date.now()+40000;return put({ph:'vote',t:40})}}
+  if(g.ph==='vote'){const done=act.length&&act.every(x=>P[x[0]].r===g.r&&typeof P[x[0]].v==='string');if(t<=0||done)return tally()}
+  if(g.ph==='guess'){const ip=P[dec(g.im)];const gs=ip&&ip.r===g.r&&typeof ip.gs==='string'?clip(ip.gs,80):'';if(gs||t<=0||!ip)return score(g.res,gs)}
+  if(t!==g.t)put({t});
+}
+function startRound(){
+  const g=on.hg,P=pres();
+  const pl=named().map(p=>[p.peer,clip(p.presence.n,14),(+p.presence.c|0)%PCOL.length]).slice(0,12);
+  if(pl.length<3){toast('Se necesitan al menos 3 jugadores');return}
+  const im=pl[rnd(pl.length)][0];
+  let s,by='';const u=(g.u||[]).slice(-45),uc=(g.uc||[]).slice(-30);
+  const cands=pl.filter(x=>x[0]!==im).map(x=>({by:x[1],s:clean(P[x[0]].ph)})).filter(c=>c.s.split(' ').length>=2&&!uc.includes(hash(c.s)));
+  if(cands.length){const c=cands[rnd(cands.length)];s=c.s;by=c.by;uc.push(hash(s))}
+  else{let i,tries=0;do{i=rnd(BANK.length)}while(u.includes(i)&&++tries<200);u.push(i);s=BANK[i]}
+  const sc={...(g.sc||{})};pl.forEach(x=>{if(typeof sc[x[1]]!=='number')sc[x[1]]=0});
+  on.deadline=Date.now()+g.dt*1000;
+  put({ph:'draw',r:(+g.r||0)+1,n:(+g.n||0)+1,pl,im:obf(im),s:obf(s),pat:pattern(s),by,u,uc,sc,t:g.dt,res:null});
+}
+function tally(){
+  const g=on.hg,P=pres(),votes={},cnt={},ids=new Set(g.pl.map(x=>x[0]));
+  for(const x of g.pl){const p=P[x[0]];if(p&&p.r===g.r&&typeof p.v==='string'&&p.v!==x[0]&&ids.has(p.v)){votes[x[0]]=p.v;cnt[p.v]=(cnt[p.v]||0)+1}}
+  let max=0,out=null,tie=false;for(const k in cnt){if(cnt[k]>max){max=cnt[k];out=k;tie=false}else if(cnt[k]===max)tie=true}if(tie)out=null;
+  const res={votes,out,caught:out===dec(g.im)};
+  if(res.caught){on.deadline=Date.now()+35000;put({ph:'guess',t:35,res})}else score(res,'');
+}
+function score(res,gs){
+  const g=on.hg,im=dec(g.im),sc={...g.sc},imN=(g.pl.find(x=>x[0]===im)||[])[1]||'?';
+  res={...res,gs};
+  if(!res.caught)sc[imN]=(sc[imN]||0)+3;
+  else{res.gok=guessOk(gs,dec(g.s));if(res.gok)sc[imN]=(sc[imN]||0)+2;else g.pl.forEach(x=>{if(x[0]!==im)sc[x[1]]=(sc[x[1]]||0)+2})}
+  put({ph:'show',t:0,res,sc});
+}
+
+function rOn(){
+  const g=on.g,me=myPeer(),P=pres();
+  if(!g||g.ph==='lobby')return rLobby(g);
+  if(g.r!==on.myR){on.myR=g.r;resetPad();on.r.presence({r:g.r,k:[],rd:false,v:null,gs:null}).catch(()=>{});$('#gIn').value=''}
+  const pl=g.pl,inPl=pl.some(x=>x[0]===me),im=dec(g.im),mp=P[me]||{},cur=mp.r===g.r;
+  const nameOf=id=>{const x=pl.find(y=>y[0]===id);return x?x[1]:clip((P[id]||{}).n,14)||'Alguien'};
+  const draws=()=>pl.map(x=>{const p=P[x[0]];return{id:x[0],name:x[1]+(x[0]===me?' (tú)':''),c:x[2],k:p&&p.r===g.r?p.k:(x[0]===me?pad.strokes.map(encS):null)}});
+  const hostName=(on.peers.find(p=>p.presence&&p.presence.g===g)||{presence:{}}).presence.n;
+  if(g.ph==='draw'){
+    view('game');$('#rnd').textContent=`Ronda ${g.n} de ${g.R}`;setTimer('#timer',g.t);
+    if(!inPl)setSecret('Estás mirando','Entraste a mitad de ronda','Juegas desde la siguiente ronda.',false);
+    else if(me===im)setSecret('Eres el traidor',g.pat||'',IMP_TIP,true);
+    else setSecret('Dibuja esto',dec(g.s),ARTIST_TIP,false);
+    const rd=cur&&mp.rd;pad.on=inPl&&!rd&&g.t>0;redraw();
+    $('#done').disabled=!inPl||rd;$('#done').textContent=rd?'Esperando a los demás…':'¡Terminé!';
+    $('#othH').textContent='Los demás, en vivo';
+    const others=pl.filter(x=>x[0]!==me).map(x=>{const p=P[x[0]],ok=p&&p.r===g.r;return{id:x[0],name:x[1],c:x[2],k:ok?p.k:null,badge:!p?'se fue':ok&&p.rd?'terminó':'dibujando'}});
+    tiles($('#others'),others);$('#othEmpty').hidden=true;return;
+  }
+  pad.on=false;
+  if(g.ph==='vote'){
+    view('vote');setTimer('#vTimer',g.t);$('#vTitle').textContent='¿Quién es el traidor?';$('#lOut').hidden=true;
+    const myV=cur?mp.v:null;
+    $('#vNote').textContent=!inPl?'Estás mirando esta ronda.':myV?`Votaste por ${nameOf(myV)}. Puedes cambiar tu voto hasta que acabe el tiempo.`:'Toca el dibujo de quien crees que es el traidor.';
+    tiles($('#vgrid'),draws().map(d=>{const p=P[d.id];return{...d,sel:d.id===myV,off:!inPl||d.id===me,badge:!p?'se fue':p.r===g.r&&typeof p.v==='string'?'ya votó':''}}),id=>{if(mode==='online')on.r.presence({v:id}).catch(()=>{});else lPick(id)});
+    return;
+  }
+  if(g.ph==='guess'){
+    view('guess');setTimer('#gTimer',g.t);
+    const mine=me===im,sent=cur&&typeof mp.gs==='string';
+    $('#gForm').hidden=!mine||sent;$('#gPat').textContent=g.pat||'';
+    $('#gMsg').textContent=mine?(sent?'Respuesta enviada. Veamos…':'¡Te atraparon! Escribe la frase secreta. Si aciertas, te llevas +2.'):`Atraparon a ${nameOf(im)}. Está intentando adivinar la frase…`;
+    return;
+  }
+  const res=g.res||{};
+  if(g.ph==='show'){
+    renderShow({s:dec(g.s),imN:nameOf(im),imId:im,caught:!!res.caught,outN:res.out?nameOf(res.out):'',gs:res.gs,gok:!!res.gok,by:g.by,sc:g.sc,
+      votes:Object.entries(res.votes||{}).map(([a,b])=>[nameOf(a),nameOf(b)]),draws:draws(),
+      btn:on.host?(g.n>=g.R?'Ver resultados finales':'Siguiente ronda'):'',wait:on.host?'':`Esperando a que ${hostName||'el anfitrión'} continúe…`,end:false});
+    return;
+  }
+  if(g.ph==='end'){renderFinal(g.sc,on.host,on.host?'':`Esperando a que ${hostName||'el anfitrión'} empiece otra.`)}
+}
+function setTimer(sel,t){const e=$(sel);e.textContent=Math.max(0,t|0);e.classList.toggle('low',(t|0)<=10)}
+function rLobby(g){
+  view('lobby');
+  const ps=named(),me=myPeer(),hostP=on.peers.find(p=>g&&p.presence&&p.presence.g===g);
+  $('#lbCount').textContent=`(${ps.length})`;
+  $('#lbPlayers').innerHTML=ps.map(p=>`<li style="--pc:${PCOL[(+p.presence.c|0)%PCOL.length]}"><i></i>${esc(clip(p.presence.n,14))}${p.sameTab?' <small>tú</small>':''}${hostP&&p.peer===hostP.peer?' <small>anfitrión</small>':''}</li>`).join('');
+  $('#lbHost').hidden=!on.host;
+  if(!g){$('#lbWait').textContent='Conectando con la sala…';return}
+  if(on.host){const R=$('#lbR'),T=$('#lbT');if(document.activeElement!==R)R.value=String(g.R);if(document.activeElement!==T)T.value=String(g.dt);
+    $('#lbStart').disabled=ps.length<3;$('#lbWait').textContent=ps.length<3?`Faltan ${3-ps.length} jugador${3-ps.length>1?'es':''}. Comparte el código ${on.code}.`:'¡Todo listo! Empieza cuando quieras.'}
+  else $('#lbWait').textContent=`Esperando a que ${hostP?clip(hostP.presence.n,14):'el anfitrión'} empiece la partida…`;
+}
+$('#lbR').onchange=()=>{if(on.host)put({R:+$('#lbR').value})};
+$('#lbT').onchange=()=>{if(on.host)put({dt:+$('#lbT').value})};
+$('#lbStart').onclick=()=>{if(on.host)startRound()};
+let phT;$('#lbPh').addEventListener('input',()=>{clearTimeout(phT);phT=setTimeout(()=>{if(on.r)on.r.presence({ph:clean($('#lbPh').value)}).catch(()=>{})},400)});
+$('#done').onclick=()=>{if(mode==='online'){pad.on=false;redraw();on.r.presence({rd:true,k:pad.strokes.map(encS)}).catch(()=>{})}else lDone()};
+$('#gGo').onclick=()=>{const v=clip($('#gIn').value,80);if(!v){toast('Escribe tu respuesta');return}if(mode==='online')on.r.presence({gs:v}).catch(()=>{});else lScore(true,v)};
+$('#gIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#gGo').click()});
+$('#shNext').onclick=()=>{if(mode==='online'){if(!on.host)return;if(on.hg.n>=on.hg.R)put({ph:'end'});else startRound()}else lStart()};
+$('#shEnd').onclick=()=>renderFinal(L.sc,true,'');
+$('#fnAgain').onclick=()=>{if(mode==='online'){if(on.host)put({ph:'lobby',sc:{},n:0,res:null})}else{L.sc={};view('lsetup')}};
+
+function renderShow(d){
+  view('show');
+  $('#shPhrase').textContent=d.s;
+  $('#shVerdict').textContent=!d.caught?`${d.imN} era el traidor y se salió con la suya: +3 para ${d.imN}.`:d.gok?`Atraparon a ${d.imN}, pero adivinó la frase: +2 para ${d.imN}.`:`¡Atrapado! ${d.imN} era el traidor y no adivinó: +2 para cada artista.`;
+  $('#shGuess').textContent=d.caught?`Su intento: «${d.gs||'(no escribió nada)'}»`:d.outN?`Expulsaron a ${d.outN}, que era inocente.`:'Empate o sin votos: nadie fue expulsado.';
+  $('#shBy').textContent=d.by?`Frase escrita por ${d.by}.`:'';
+  $('#shVotes').innerHTML=d.votes.length?d.votes.map(([a,b])=>`<li><b>${esc(a)}</b> votó por <b>${esc(b)}</b></li>`).join(''):'<li>Nadie votó.</li>';
+  board($('#shBoard'),d.sc);
+  tiles($('#shGrid'),d.draws.map(x=>({...x,hot:x.id===d.imId,badge:x.id===d.imId?'el traidor':''})));
+  $('#shNext').hidden=!d.btn;$('#shNext').textContent=d.btn||'';$('#shEnd').hidden=!d.end;$('#shWait').textContent=d.wait||'';
+}
+function renderFinal(sc,canAgain,wait){
+  view('final');board($('#fnBoard'),sc);
+  const e=Object.entries(sc||{});const max=Math.max(0,...e.map(x=>x[1]));const w=e.filter(x=>x[1]===max).map(x=>x[0]);
+  $('#fnWin').textContent=!e.length?'':w.length>1?`Empate entre ${w.join(' y ')} con ${max} puntos.`:`Gana ${w[0]} con ${max} puntos.`;
+  $('#fnAgain').hidden=!canAgain;$('#fnWait').textContent=wait||'';
+}
+
+/* ---------- un dispositivo ---------- */
+const L={names:[],sc:{},order:[],i:0,im:'',s:'',draws:{},used:[],n:0,tm:null,left:0,sel:null};
+$('#goLoc').onclick=()=>{mode='local';try{L.names=JSON.parse(localStorage.getItem('gt-l')||'[]').slice(0,12)}catch(e){}rList();view('lsetup')};
+$('#lback').onclick=()=>{mode='none';view('home')};
+function rList(){$('#llist').innerHTML=L.names.map((n,i)=>`<li style="--pc:${PCOL[i%PCOL.length]}"><i></i>${esc(n)}<button type="button" data-i="${i}" aria-label="Quitar ${esc(n)}">×</button></li>`).join('');$('#lgo').disabled=L.names.length<3}
+$('#ladd').onclick=()=>{const n=clip($('#lname').value,14);if(!n)return;if(L.names.length>=12){toast('Máximo 12 jugadores');return}if(L.names.some(x=>x.toLowerCase()===n.toLowerCase())){toast('Ese nombre ya está');return}
+  L.names.push(n);$('#lname').value='';$('#lname').focus();rList();try{localStorage.setItem('gt-l',JSON.stringify(L.names))}catch(e){}};
+$('#lname').addEventListener('keydown',e=>{if(e.key==='Enter')$('#ladd').click()});
+$('#llist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;L.names.splice(+b.dataset.i,1);rList();try{localStorage.setItem('gt-l',JSON.stringify(L.names))}catch(e){}});
+$('#lgo').onclick=()=>lStart();
+function lStart(){
+  if(L.names.length<3){toast('Se necesitan al menos 3 jugadores');view('lsetup');return}
+  L.order=shuffle([...L.names]);L.im=L.order[rnd(L.order.length)];
+  let i,tries=0;do{i=rnd(BANK.length)}while(L.used.includes(i)&&++tries<200);L.used.push(i);L.used=L.used.slice(-45);
+  L.s=BANK[i];L.draws={};L.i=0;L.n++;L.sel=null;L.names.forEach(n=>{if(typeof L.sc[n]!=='number')L.sc[n]=0});lPass();
+}
+function lPass(){const n=L.order[L.i];$('#lpN').textContent=n;$('#lpShow').textContent=`Soy ${n}: ver mi secreto`;$('#lpShow').hidden=false;$('#lpSecret').hidden=true;view('lpass')}
+$('#lpShow').onclick=()=>{const n=L.order[L.i],imp=n===L.im;
+  if(imp)setSecret('Eres el traidor',pattern(L.s),IMP_TIP,true,'#lpCard');else setSecret('Dibuja esto',L.s,ARTIST_TIP,false,'#lpCard');
+  $('#lpShow').hidden=true;$('#lpSecret').hidden=false};
+$('#lpGo').onclick=()=>{
+  const n=L.order[L.i],imp=n===L.im;
+  if(imp)setSecret('Eres el traidor',pattern(L.s),IMP_TIP,true);else setSecret('Dibuja esto',L.s,ARTIST_TIP,false);
+  $('#rnd').textContent=`Ronda ${L.n} · turno de ${n}`;resetPad();pad.on=true;
+  $('#done').disabled=false;$('#done').textContent='¡Terminé!';$('#othH').textContent='Lo que dibujaron antes';
+  const prev=L.order.slice(0,L.i).map(x=>({id:x,name:x,c:L.names.indexOf(x),k:L.draws[x]}));
+  tiles($('#others'),prev);$('#othEmpty').hidden=prev.length>0;
+  view('game');redraw();
+  L.left=45;setTimer('#timer',L.left);clearInterval(L.tm);L.tm=setInterval(()=>{L.left--;setTimer('#timer',L.left);if(L.left<=0)lDone()},1000);
+};
+function lDone(){clearInterval(L.tm);pad.on=false;L.draws[L.order[L.i]]=pad.strokes.map(encS);L.i++;if(L.i<L.order.length)lPass();else lVote()}
+function lVote(){
+  view('vote');$('#vTimer').textContent='';$('#vTitle').textContent='Discutan: ¿quién es el traidor?';
+  $('#vNote').textContent=L.sel?`Elegido: ${L.sel}.`:'Hablen, acusen y pónganse de acuerdo. Luego toquen el dibujo del sospechoso.';
+  tiles($('#vgrid'),L.order.map(x=>({id:x,name:x,c:L.names.indexOf(x),k:L.draws[x],sel:x===L.sel})),id=>lPick(id));
+  $('#lOut').hidden=!L.sel;$('#lOut').textContent=L.sel?`Expulsar a ${L.sel}`:'';
+}
+function lPick(id){if(mode!=='local')return;L.sel=id;lVote()}
+$('#lOut').onclick=()=>{if(!L.sel)return;
+  if(L.sel===L.im){view('guess');$('#gTimer').textContent='';$('#gForm').hidden=false;$('#gPat').textContent=pattern(L.s);$('#gIn').value='';
+    $('#gMsg').textContent=`¡Atraparon a ${L.im}! Pásale el dispositivo: tiene una última oportunidad para escribir la frase.`}
+  else lScore(false,'')};
+function lScore(caught,gs){
+  const gok=caught&&guessOk(gs,L.s);
+  if(!caught)L.sc[L.im]+=3;else if(gok)L.sc[L.im]+=2;else L.order.forEach(x=>{if(x!==L.im)L.sc[x]+=2});
+  renderShow({s:L.s,imN:L.im,imId:L.im,caught,outN:caught?'':L.sel,gs,gok,by:'',sc:L.sc,votes:[],draws:L.order.map(x=>({id:x,name:x,c:L.names.indexOf(x),k:L.draws[x]})),btn:'Siguiente ronda',wait:'',end:true});
+  $('#shVotes').innerHTML=`<li>El grupo expulsó a <b>${esc(L.sel)}</b>.</li>`;
+}
+}
+</script>
+</body>
+</html>
