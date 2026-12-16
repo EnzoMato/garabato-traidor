@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Garabato Traidor</title>
-<meta name="claude:search" content="Garabato Traidor es un juego de fiesta de dibujo y deducción social para 3 a 12 jugadores, en línea con código de sala o pasando un solo dispositivo. Todos dibujan la misma frase secreta con tinta limitada, menos el traidor, que solo ve las iniciales y tiene que fingir. Luego votan quién es el traidor. Estilo cómic con fondo amarillo, tarjetas de papel y un lápiz enmascarado.">
+<meta name="claude:search" content="Garabato Traidor es un juego de fiesta de dibujo y deducción social para 3 a 12 jugadores, en línea con código de sala o pasando un solo dispositivo. Todos dibujan la misma frase secreta menos el traidor, que solo ve las iniciales y tiene que fingir. Luego votan quién es el traidor. Estilo cómic con fondo amarillo, tarjetas de papel y un lápiz enmascarado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;700;900&display=swap">
 <style>
@@ -63,7 +63,7 @@ label{font-weight:900;display:block;margin:12px 0 4px}
   <div class="hero">
     <div>
       <h1>Todos dibujan lo mismo. Uno está mintiendo.</h1>
-      <p>Cada ronda reciben una frase secreta y la dibujan a la vez, con tinta limitada. El traidor solo ve las iniciales y tiene que fingir. Descúbranlo antes de que adivine la frase.</p>
+      <p>Cada ronda reciben una frase secreta y la dibujan a la vez. El traidor solo ve las iniciales y tiene que fingir. Descúbranlo antes de que adivine la frase.</p>
       <span class="pat">P____ t______ l_ b______</span>
     </div>
     <svg viewBox="0 0 520 430" role="img" aria-label="Un lápiz con antifaz de ladrón mira de reojo entre tarjetas con dibujos">
@@ -132,7 +132,7 @@ label{font-weight:900;display:block;margin:12px 0 4px}
   <ol class="steps">
     <li><b>Frase secreta</b>Todos ven la misma frase, como «Pulpo tocando la batería». El traidor solo ve «P____ t______ l_ b______».</li>
     <li><b>Dibujen a la vez</b>Todos ven todos los dibujos en vivo. Muy claro y el traidor te copia; muy vago y pareces tú el traidor.</li>
-    <li><b>Tinta limitada</b>Cada dibujo tiene una barra de tinta. Gasta los trazos con cabeza.</li>
+    <li><b>Dibuja a tu gusto</b>Cualquier color, bote de pintura, borrador, grosor ajustable y presión del lápiz o tableta gráfica.</li>
     <li><b>Voten</b>Elijan al sospechoso. Si lo atrapan, tiene una última oportunidad: escribir la frase.</li>
   </ol>
   <div class="pts">
@@ -201,9 +201,16 @@ label{font-weight:900;display:block;margin:12px 0 4px}
 .secret p{margin:0;font-size:15px}
 .padbox{background:#fffdf6;border:4px solid #141414;border-radius:16px;overflow:hidden;box-shadow:6px 6px 0 var(--ink)}
 #pad{display:block;width:100%;aspect-ratio:4/3;touch-action:none;cursor:crosshair}
-#pad.off{cursor:not-allowed}
+#pad.off{cursor:not-allowed}#pad.fill{cursor:cell}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.cpick{display:flex;align-items:center;gap:6px;font-weight:900;min-height:44px;padding:0 10px;border:3px solid var(--ink);border-radius:12px;background:var(--card);cursor:pointer}
+.cpick input{width:34px;height:30px;border:0;padding:0;background:none;cursor:pointer}
+.cpick.on{outline:4px solid var(--acc)}
+.rng{display:flex;align-items:center;gap:8px;font-weight:900;min-height:44px}
+.rng input{width:130px;accent-color:var(--acc)}
+.rng select{width:auto;min-height:40px}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
-.tools .swatches button{width:38px;height:38px}
+.tools .swatches{gap:6px}.tools .swatches button{width:32px;height:32px}
 .tool{min-height:44px;padding:6px 14px;border:3px solid var(--ink);border-radius:12px;background:var(--card);font-weight:900;cursor:pointer}
 .tool[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .ink{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:900}
@@ -228,15 +235,23 @@ button.tile{cursor:pointer}button.tile:disabled{cursor:default}
     <div>
       <div class="secret" id="secret"><small id="sLbl">Dibuja esto</small><span class="sx" id="sTxt"></span><p id="sTip"></p></div>
       <div class="padbox"><canvas id="pad" aria-label="Tu hoja de dibujo"></canvas></div>
+      <div class="tools" role="toolbar" aria-label="Herramientas">
+        <button class="tool" id="tB" type="button" aria-pressed="true">Pincel</button>
+        <button class="tool" id="tE" type="button" aria-pressed="false">Borrador</button>
+        <button class="tool" id="tF" type="button" aria-pressed="false">Bote de pintura</button>
+        <button class="tool" id="undo" type="button">Deshacer</button>
+        <button class="tool" id="clr" type="button">Borrar todo</button>
+      </div>
       <div class="tools">
         <div class="swatches" id="inkCol" aria-label="Colores"></div>
-        <button class="tool" id="szF" type="button" aria-pressed="true">Fino</button>
-        <button class="tool" id="szG" type="button" aria-pressed="false">Grueso</button>
-        <button class="tool" id="undo" type="button">Deshacer</button>
-        <button class="tool" id="clr" type="button">Borrar</button>
+        <label class="cpick" id="cpWrap" style="margin:0">Más colores <input type="color" id="cpick" value="#2a4bd7" aria-label="Elegir cualquier color"></label>
       </div>
-      <div class="ink">Tinta <div><span id="inkBar" style="width:100%"></span></div></div>
-      <p class="note muted" style="margin:8px 0 0">Con lápiz o tableta gráfica, la línea se hace más gruesa cuanto más presionas.</p>
+      <div class="tools">
+        <label class="rng" style="margin:0">Grosor <input type="range" id="bsz" min="1" max="40" value="4"> <span id="bszV">4</span></label>
+        <label class="rng" style="margin:0">Presión del lápiz <select id="psens"><option value="1.7">Suave</option><option value="1" selected>Normal</option><option value="0.55">Sensible</option></select></label>
+      </div>
+      <div class="ink" id="inkRow" hidden>Espacio para el dibujo <div><span id="inkBar" style="width:100%"></span></div></div>
+      <p class="note muted" style="margin:8px 0 0">Con lápiz o tableta gráfica, el trazo se hace más grueso cuanto más presionas. Elige "Sensible" si sientes que tienes que apretar mucho.</p>
       <div style="margin-top:18px"><button class="btn hot" id="done" type="button">¡Terminé!</button></div>
     </div>
     <div class="side">
@@ -393,21 +408,66 @@ const BANK=["Pulpo tocando la batería","Abuela haciendo surf","Gato con corbata
 
 /* ---------- trazos ---------- */
 const B='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const PAPER='#fffdf6';
+const SW=['#141414','#ffffff','#8a8a8a','#e03131','#ff3c78','#ff8a00','#ffd23f','#8b5a2b','#1fa35c','#00a3b4','#2a4bd7','#8a4bff'];
 const encP=(x,y)=>{const v=(x<<9)|y;return B[v>>12&63]+B[v>>6&63]+B[v&63]};
-const encS=s=>B[s.c*2+s.w+(s.pr?12:0)]+s.p.map(p=>encP(p[0],p[1])+(s.pr?B[Math.max(0,Math.min(63,Math.round((p[2]??.5)*63)))]:'')).join('');
-const decS=str=>{if(typeof str!=='string'||str.length<4)return null;let st=Math.max(0,B.indexOf(str[0]));const pr=st>=12;if(pr)st-=12;const n=pr?4:3,p=[];
-  for(let i=1;i+n-1<str.length&&p.length<400;i+=n){const v=(B.indexOf(str[i])<<12)|(B.indexOf(str[i+1])<<6)|B.indexOf(str[i+2]);if(v<0)continue;const q=[v>>9&511,v&511];if(pr)q.push(Math.max(0,B.indexOf(str[i+3]))/63);p.push(q)}
-  return{c:(st>>1)%COLORS.length,w:st&1,pr,p}};
-function paint(cv,strokes){
-  const r=cv.getBoundingClientRect();if(!r.width)return;
-  const d=window.devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(w*H/W);
-  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
-  const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#fffdf6';x.fillRect(0,0,w,h);
-  x.setTransform(w/W,0,0,w/W,0,0);x.lineCap='round';x.lineJoin='round';
-  for(const s of strokes){if(!s||!s.p.length)continue;
-    if(s.pr){x.strokeStyle=COLORS[s.c];const b=s.w?12:4;for(let i=0;i<s.p.length;i++){const a=s.p[Math.max(0,i-1)],q=s.p[i];x.lineWidth=Math.max(1,b*(.25+1.5*((a[2]+q[2])/2)));x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(q[0]+(i?0:.1),q[1]);x.stroke()}continue}
-    x.strokeStyle=COLORS[s.c];x.lineWidth=s.w?12:4;x.beginPath();x.moveTo(s.p[0][0],s.p[0][1]);x.lineTo(s.p[0][0]+.1,s.p[0][1]);for(const q of s.p)x.lineTo(q[0],q[1]);x.stroke()}
+const enc4=n=>B[n>>18&63]+B[n>>12&63]+B[n>>6&63]+B[n&63];
+const hexN=h=>parseInt(String(h).slice(1,7),16)||0;
+const nHex=n=>'#'+((n>>>0)&0xffffff).toString(16).padStart(6,'0');
+const encS=s=>s.t==='F'?'F'+enc4(hexN(s.col))+encP(s.p[0][0],s.p[0][1])
+  :'L'+enc4(hexN(s.col))+B[Math.max(1,Math.min(63,Math.round(s.w)))]+(s.pr?'p':'n')+s.p.map(p=>encP(p[0],p[1])+(s.pr?B[Math.max(0,Math.min(63,Math.round((p[2]??.5)*63)))]:'')).join('');
+const decS=str=>{
+  if(typeof str!=='string'||str.length<8)return null;const ix=c=>Math.max(0,B.indexOf(c));
+  const col=nHex((ix(str[1])<<18)|(ix(str[2])<<12)|(ix(str[3])<<6)|ix(str[4]));
+  const p3=i=>{const v=(ix(str[i])<<12)|(ix(str[i+1])<<6)|ix(str[i+2]);return[v>>9&511,Math.min(383,v&511)]};
+  if(str[0]==='F')return{t:'F',col,p:[p3(5)]};
+  if(str[0]!=='L')return null;
+  const w=Math.max(1,ix(str[5])),pr=str[6]==='p',n=pr?4:3,p=[];
+  for(let i=7;i+n-1<str.length&&p.length<6000;i+=n){const q=p3(i);if(pr)q.push(ix(str[i+3])/63);p.push(q)}
+  return p.length?{t:'L',col,w,pr,p}:null};
+const pw=(s,q)=>Math.max(.6,s.w*(.12+1.13*q[2]));
+function strokeOp(x,s){
+  const p=s.p,n=p.length;x.strokeStyle=s.col;x.fillStyle=s.col;x.lineCap='round';x.lineJoin='round';
+  if(n===1){x.beginPath();x.arc(p[0][0],p[0][1],Math.max(.4,(s.pr?pw(s,p[0]):s.w)/2),0,7);x.fill();return}
+  if(!s.pr){x.lineWidth=s.w;x.beginPath();x.moveTo(p[0][0],p[0][1]);
+    for(let i=1;i<n-1;i++)x.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);
+    x.lineTo(p[n-1][0],p[n-1][1]);x.stroke();return}
+  let sx=p[0][0],sy=p[0][1],lw=pw(s,p[0]);
+  for(let i=1;i<n;i++){const last=i===n-1,ex=last?p[i][0]:(p[i][0]+p[i+1][0])/2,ey=last?p[i][1]:(p[i][1]+p[i+1][1])/2,tw=pw(s,p[i]);
+    const steps=Math.max(1,Math.ceil(Math.abs(tw-lw)/1.5));
+    for(let k=0;k<steps;k++){const t0=k/steps,t1=(k+1)/steps,
+      qx=t=>(1-t)*(1-t)*sx+2*(1-t)*t*p[i][0]+t*t*ex,qy=t=>(1-t)*(1-t)*sy+2*(1-t)*t*p[i][1]+t*t*ey;
+      x.lineWidth=lw+(tw-lw)*t1;x.beginPath();x.moveTo(qx(t0),qy(t0));
+      if(steps===1&&!last)x.quadraticCurveTo(p[i][0],p[i][1],ex,ey);else x.lineTo(qx(t1),qy(t1));x.stroke()}
+    sx=ex;sy=ey;lw=tw}
 }
+function flood(x,cw,ch,sc,fx,fy,col){
+  const X=Math.min(cw-1,Math.max(0,Math.round(fx*sc))),Y=Math.min(ch-1,Math.max(0,Math.round(fy*sc)));
+  const img=x.getImageData(0,0,cw,ch),d=img.data,i0=(Y*cw+X)*4,r0=d[i0],g0=d[i0+1],b0=d[i0+2];
+  const n=hexN(col),R=n>>16&255,G=n>>8&255,Bl=n&255;
+  if(Math.abs(R-r0)+Math.abs(G-g0)+Math.abs(Bl-b0)<4)return;
+  const m=new Uint8Array(cw*ch),ok=j=>{const k=j*4;return !m[j]&&Math.abs(d[k]-r0)+Math.abs(d[k+1]-g0)+Math.abs(d[k+2]-b0)<=110},st=[X,Y];
+  while(st.length){const yy=st.pop(),xx=st.pop(),row=yy*cw;if(!ok(row+xx))continue;
+    let lx=xx,rx=xx;while(lx>0&&ok(row+lx-1))lx--;while(rx<cw-1&&ok(row+rx+1))rx++;
+    let up=false,dn=false;
+    for(let i=lx;i<=rx;i++){m[row+i]=1;
+      if(yy>0){const o=ok(row-cw+i);if(o&&!up)st.push(i,yy-1);up=o}
+      if(yy<ch-1){const o=ok(row+cw+i);if(o&&!dn)st.push(i,yy+1);dn=o}}}
+  const rad=Math.max(1,Math.round(sc*.75));
+  for(let yy=0;yy<ch;yy++)for(let xx=0;xx<cw;xx++){const j=yy*cw+xx;let hit=m[j];
+    for(let r=1;!hit&&r<=rad;r++)hit=(xx>=r&&m[j-r])||(xx<cw-r&&m[j+r])||(yy>=r&&m[j-r*cw])||(yy<ch-r&&m[j+r*cw]);
+    if(hit){const k=j*4;d[k]=R;d[k+1]=G;d[k+2]=Bl;d[k+3]=255}}
+  x.putImageData(img,0,0);
+}
+function render(x,w,h,ops){
+  const sc=w/W;x.setTransform(1,0,0,1,0,0);x.fillStyle=PAPER;x.fillRect(0,0,w,h);
+  for(const s of ops){if(!s||!s.p||!s.p.length)continue;
+    if(s.t==='F'){x.setTransform(1,0,0,1,0,0);flood(x,w,h,sc,s.p[0][0],s.p[0][1],s.col);continue}
+    x.setTransform(sc,0,0,sc,0,0);strokeOp(x,s)}
+  x.setTransform(1,0,0,1,0,0);
+}
+const csize=cv=>{const r=cv.getBoundingClientRect();if(!r.width)return null;const w=Math.min(1400,Math.round(r.width*(window.devicePixelRatio||1)));return[w,Math.round(w*H/W)]};
+function paint(cv,ops){const z=csize(cv);if(!z)return;if(cv.width!==z[0]||cv.height!==z[1]){cv.width=z[0];cv.height=z[1]}render(cv.getContext('2d',{willReadFrequently:true}),z[0],z[1],ops)}
 function tiles(box,list,click){
   const m=box._m||(box._m=new Map()),seen=new Set();box._click=click;
   list.forEach((it,i)=>{
@@ -420,7 +480,7 @@ function tiles(box,list,click){
     t.el.querySelector('.nm').textContent=it.name;t.el.style.setProperty('--pc',PCOL[(it.c|0)%PCOL.length]);
     t.el.querySelector('.bd').textContent=it.badge||'';t.el.classList.toggle('sel',!!it.sel);t.el.classList.toggle('hot',!!it.hot);
     if(click)t.el.disabled=!!it.off;
-    if(it.k!==t.k){t.k=it.k;t.st=(Array.isArray(it.k)?it.k.slice(0,500):[]).map(decS).filter(Boolean);paint(t.cv,t.st)}
+    if(it.k!==t.k){t.k=it.k;t.st=(Array.isArray(it.k)?it.k.slice(0,3000):[]).map(decS).filter(Boolean);paint(t.cv,t.st)}
   });
   for(const[id,t]of m)if(!seen.has(id)){t.el.remove();m.delete(id)}
   if(!box._ro){box._ro=new ResizeObserver(()=>{for(const t of box._m.values())paint(t.cv,t.st)});box._ro.observe(box)}
@@ -428,33 +488,59 @@ function tiles(box,list,click){
 
 /* ---------- hoja propia ---------- */
 const cv=$('#pad');
-const pad={strokes:[],c:0,w:0,on:false,cur:null};
-const used=()=>pad.strokes.reduce((a,s)=>a+s.p.length*(s.pr?4/3:1)+1,0);
-function redraw(){paint(cv,pad.strokes);const left=Math.max(0,1-used()/INK),b=$('#inkBar');b.style.width=(left*100)+'%';b.classList.toggle('low',left<.2);cv.classList.toggle('off',!pad.on)}
+const pad={strokes:[],col:'#141414',w:4,tool:'B',gam:1,on:false,cur:null,ps:null,base:document.createElement('canvas'),bn:-1,ver:0,bv:-1};
+const limit=()=>inClaude()?2600:Infinity;
+const used=()=>pad.strokes.reduce((a,s)=>a+(s.t==='F'?8:7+s.p.length*(s.pr?4:3)),0);
+function redraw(){
+  const z=csize(cv);
+  if(z){const[w,h]=z;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;pad.bn=-1}
+    const done=pad.cur?pad.strokes.slice(0,-1):pad.strokes;
+    if(pad.bn!==done.length||pad.bv!==pad.ver||pad.base.width!==w){pad.base.width=w;pad.base.height=h;render(pad.base.getContext('2d',{willReadFrequently:true}),w,h,done);pad.bn=done.length;pad.bv=pad.ver}
+    const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.drawImage(pad.base,0,0);
+    if(pad.cur){x.setTransform(w/W,0,0,w/W,0,0);strokeOp(x,pad.cur);x.setTransform(1,0,0,1,0,0)}}
+  const L=limit();$('#inkRow').hidden=!isFinite(L);
+  if(isFinite(L)){const left=Math.max(0,1-used()/L),b=$('#inkBar');b.style.width=(left*100)+'%';b.classList.toggle('low',left<.2)}
+  cv.classList.toggle('off',!pad.on);cv.classList.toggle('fill',pad.tool==='F');
+}
 const padRO=new ResizeObserver(redraw);padRO.observe(cv);
-function pt(e){const r=cv.getBoundingClientRect();return[Math.min(511,Math.max(0,Math.round((e.clientX-r.left)/r.width*W))),Math.min(383,Math.max(0,Math.round((e.clientY-r.top)/r.height*H))),e.pressure>0?Math.min(1,e.pressure):.5]}
-cv.addEventListener('pointerdown',e=>{if(!pad.on)return;if(used()>=INK){toast('Se acabó tu tinta');return}try{cv.setPointerCapture(e.pointerId)}catch(_){}pad.cur={c:pad.c,w:pad.w,pr:e.pointerType==='pen',p:[pt(e)]};pad.strokes.push(pad.cur);redraw();changed()});
+function pt(e){const r=cv.getBoundingClientRect();return[Math.min(511,Math.max(0,Math.round((e.clientX-r.left)/r.width*W))),Math.min(383,Math.max(0,Math.round((e.clientY-r.top)/r.height*H)))]}
+function prs(e){const raw=e.pressure>0?Math.min(1,e.pressure):.35,v=Math.pow(raw,pad.gam);pad.ps=pad.ps==null?v:pad.ps*.5+v*.5;return pad.ps}
+const full=()=>{if(used()<limit())return false;toast('Ya no cabe más en este dibujo');return true};
+cv.addEventListener('pointerdown',e=>{
+  if(!pad.on||full())return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  const p=pt(e);
+  if(pad.tool==='F'){pad.strokes.push({t:'F',col:pad.col,p:[p]});redraw();changed();return}
+  const pen=e.pointerType==='pen';pad.ps=null;if(pen)p.push(prs(e));
+  pad.cur={t:'L',col:pad.tool==='E'?PAPER:pad.col,w:pad.tool==='E'?Math.max(pad.w,10):pad.w,pr:pen,p:[p]};pad.strokes.push(pad.cur);redraw();changed()});
 cv.addEventListener('pointermove',e=>{
   if(!pad.cur||!pad.on)return;
-  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
-  for(const ev of(evs.length?evs:[e])){const p=pt(ev),l=pad.cur.p[pad.cur.p.length-1];
-    if(Math.hypot(p[0]-l[0],p[1]-l[1])<4)continue;
-    if(used()>=INK){pad.cur=null;toast('Se acabó tu tinta');break}
-    if(pad.cur.p.length>=(pad.cur.pr?220:280)){pad.cur={c:pad.cur.c,w:pad.cur.w,pr:pad.cur.pr,p:[l]};pad.strokes.push(pad.cur)}
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e],cut=isFinite(limit())?240:900;
+  for(const ev of(evs.length?evs:[e])){const p=pt(ev),c=pad.cur,l=c.p[c.p.length-1];
+    if(c.pr)p.push(prs(ev));
+    if(Math.hypot(p[0]-l[0],p[1]-l[1])<(c.pr?1.5:2.5)){if(c.pr)l[2]=p[2];continue}
+    if(used()>=limit()){pad.cur=null;toast('Ya no cabe más en este dibujo');break}
+    if(c.p.length>=cut){pad.cur={...c,p:[l]};pad.strokes.push(pad.cur)}
     pad.cur.p.push(p)}
   redraw();changed()});
-const endStroke=()=>{pad.cur=null};
+const endStroke=()=>{if(pad.cur){pad.cur=null;redraw();changed()}};
 cv.addEventListener('pointerup',endStroke);cv.addEventListener('pointercancel',endStroke);
-$('#inkCol').innerHTML=COLORS.map((c,i)=>`<button type="button" style="--c:${c}" data-i="${i}" aria-label="Color ${i+1}" aria-pressed="${i===0}"></button>`).join('');
-$('#inkCol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pad.c=+b.dataset.i;for(const x of $('#inkCol').children)x.setAttribute('aria-pressed',x===b)});
-$('#szF').onclick=()=>{pad.w=0;$('#szF').setAttribute('aria-pressed','true');$('#szG').setAttribute('aria-pressed','false')};
-$('#szG').onclick=()=>{pad.w=1;$('#szG').setAttribute('aria-pressed','true');$('#szF').setAttribute('aria-pressed','false')};
-$('#undo').onclick=()=>{if(!pad.on)return;pad.strokes.pop();pad.cur=null;redraw();changed()};
-$('#clr').onclick=()=>{if(!pad.on)return;pad.strokes=[];pad.cur=null;redraw();changed()};
-function resetPad(){pad.strokes=[];pad.cur=null;redraw()}
-let sendT=0,sendTO=null;
-function changed(){if(mode!=='online'||!on.r)return;const go=()=>{sendT=Date.now();sendTO=null;on.r.presence({k:pad.strokes.map(encS)}).catch(()=>toast('Tu dibujo no se pudo enviar'))};
-  if(Date.now()-sendT>200)go();else if(!sendTO)sendTO=setTimeout(go,200)}
+$('#inkCol').innerHTML=SW.map((c,i)=>`<button type="button" style="--c:${c}" data-c="${c}" aria-label="Color ${c}" aria-pressed="${i===0}"></button>`).join('');
+function setCol(c,fromPick){pad.col=c;if(pad.tool==='E')setTool('B');for(const x of $('#inkCol').children)x.setAttribute('aria-pressed',!fromPick&&x.dataset.c===c);$('#cpWrap').classList.toggle('on',!!fromPick)}
+$('#inkCol').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCol(b.dataset.c,false)});
+$('#cpick').addEventListener('input',e=>setCol(e.target.value,true));
+function setTool(t){pad.tool=t;for(const[id,v]of[['#tB','B'],['#tE','E'],['#tF','F']])$(id).setAttribute('aria-pressed',v===t);redraw()}
+$('#tB').onclick=()=>setTool('B');$('#tE').onclick=()=>setTool('E');$('#tF').onclick=()=>setTool('F');
+$('#bsz').addEventListener('input',e=>{pad.w=+e.target.value;$('#bszV').textContent=pad.w});
+$('#psens').addEventListener('change',e=>{pad.gam=+e.target.value;try{localStorage.setItem('gt-ps',e.target.value)}catch(_){}});
+try{const g=localStorage.getItem('gt-ps');if(g){$('#psens').value=g;pad.gam=+g}}catch(_){}
+$('#undo').onclick=()=>{if(!pad.on)return;pad.strokes.pop();pad.cur=null;pad.ver++;redraw();changed()};
+$('#clr').onclick=()=>{if(!pad.on)return;pad.strokes=[];pad.cur=null;pad.ver++;redraw();changed()};
+function resetPad(){pad.strokes=[];pad.cur=null;pad.ver++;redraw()}
+let sendT=0,sendTO=null,sendGap=200;
+function changed(){if(mode!=='online'||!on.r)return;
+  const go=()=>{sendT=Date.now();sendTO=null;const k=pad.strokes.map(encS);sendGap=Math.min(1200,200+k.reduce((a,s)=>a+s.length,0)/60);
+    on.r.presence({k}).catch(()=>toast('Tu dibujo no se pudo enviar'))};
+  if(Date.now()-sendT>sendGap)go();else if(!sendTO)sendTO=setTimeout(go,sendGap-(Date.now()-sendT))}
 
 function setSecret(lbl,txt,tip,imp,el='#secret'){const c=$(el);c.classList.toggle('imp',!!imp);c.querySelector('small').textContent=lbl;c.querySelector('.sx').textContent=txt;c.querySelector('p').textContent=tip}
 const ARTIST_TIP='Ni muy claro (el traidor te copia) ni muy vago (pareces tú el traidor).';
